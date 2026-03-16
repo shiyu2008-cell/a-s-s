@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人主页 - 数字分身</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-light: #7cece5;
+            --primary: #4ad4cd;
+            --primary-dark: #0da9a3;
+            --secondary-light: #7dc8ff;
+            --secondary: #5ab5ff;
+            --secondary-dark: #2a9cff;
+            --bg-gradient: linear-gradient(135deg, #e3f2fd 0%, #e0f2f1 50%, #e8f5e9 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --shadow: 0 12px 40px rgba(124, 236, 229, 0.12);
+            --shadow-hover: 0 20px 60px rgba(124, 236, 229, 0.2);
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-radius: 24px;
+            --border-radius-small: 14px;
+            --transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --gradient-dream: linear-gradient(135deg, #a8edea 0%, #7dc8ff 50%, #5ab5ff 100%);
+            --gradient-soft: linear-gradient(135deg, #e3f2fd 0%, #e0f2f1 50%, #e8f5e9 100%);
+            --animation-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, var(--primary-dark), var(--secondary-dark));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .header h1 span,
+        .header p span {
+            display: inline-block;
+            animation: charAnimation 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+            opacity: 0;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* 动态动画效果 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 8px 32px rgba(124, 236, 229, 0.3); }
+            50% { transform: scale(1.03); box-shadow: 0 12px 48px rgba(124, 236, 229, 0.5); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes charAnimation {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) rotate(-180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .profile-card, .chat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            height: 100%;
+        }
+
+        .profile-card:hover, .chat-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        .avatar-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--gradient-dream);
+            padding: 10px;
+            box-shadow: 0 12px 32px rgba(124, 236, 229, 0.25);
+            transition: var(--transition);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .name {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 1.3rem;
+            color: var(--secondary-dark);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .intro {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+
+        .info-details {
+            margin-bottom: 30px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            background: rgba(92, 219, 211, 0.08);
+            border-radius: var(--border-radius-small);
+            transition: var(--transition);
+        }
+
+        .info-item:hover {
+            background: rgba(92, 219, 211, 0.15);
+        }
+
+        .info-item i {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .label {
+            font-weight: 600;
+            color: var(--primary-dark);
+            margin-right: 10px;
+            min-width: 60px;
+        }
+
+        .value {
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        .skills h3, .recent-activity h3 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .skills h3 i, .recent-activity h3 i {
+            margin-right: 10px;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .skill-tag {
+            background: var(--gradient-dream);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 6px 20px rgba(124, 236, 229, 0.25);
+            transition: var(--transition);
+        }
+
+        .skill-tag:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 25px rgba(124, 236, 229, 0.35);
+        }
+
+        .recent-activity ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+
+        .recent-activity li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(92, 219, 211, 0.2);
+            color: var(--text-secondary);
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .recent-activity li:before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .chat-header {
+            margin-bottom: 25px;
+        }
+
+        .chat-header h3 {
+            font-size: 1.8rem;
+            color: var(--primary-dark);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header h3 i {
+            margin-right: 10px;
+        }
+
+        .chat-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .chat-history {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(240, 249, 255, 0.5);
+            border-radius: var(--border-radius-small);
+            margin-bottom: 25px;
+            border: 1px solid rgba(92, 219, 211, 0.2);
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .message.bot {
+            flex-direction: row;
+        }
+
+        .avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-dream);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            color: white;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .message-content {
+            background: white;
+            padding: 15px 20px;
+            border-radius: var(--border-radius-small);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            max-width: 85%;
+        }
+
+        .message.bot .message-content {
+            border-left: 4px solid var(--primary);
+        }
+
+        .quick-questions {
+            margin-bottom: 25px;
+        }
+
+        .quick-questions p {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .quick-btn {
+            background: rgba(92, 219, 211, 0.1);
+            border: 1px solid rgba(92, 219, 211, 0.3);
+            color: var(--primary-dark);
+            padding: 10px 18px;
+            border-radius: 50px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quick-btn:hover {
+            background: rgba(92, 219, 211, 0.25);
+            border-color: var(--primary);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 18px 20px;
+            border: 1px solid rgba(92, 219, 211, 0.3);
+            border-radius: var(--border-radius-small);
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: var(--transition);
+        }
+
+        #userInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 236, 229, 0.2);
+        }
+
+        #sendBtn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: var(--border-radius-small);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #sendBtn:hover {
+            background: linear-gradient(90deg, var(--primary-dark), var(--secondary-dark));
+            box-shadow: 0 6px 20px rgba(92, 219, 211, 0.4);
+        }
+
+        #sendBtn i {
+            margin-right: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* 滚动条样式 */
+        .chat-history::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-history::-webkit-scrollbar-track {
+            background: rgba(92, 219, 211, 0.1);
+            border-radius: 4px;
+        }
+
+        .chat-history::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            .header p {
+                font-size: 1rem;
+            }
+            .name {
+                font-size: 1.8rem;
+            }
+            .tagline {
+                font-size: 1.1rem;
+            }
+            .profile-card, .chat-card {
+                padding: 25px;
+            }
+            .main-content {
+                gap: 25px;
+            }
+            .input-wrapper {
+                flex-direction: column;
+            }
+            #sendBtn {
+                padding: 18px;
+            }
+            .quick-btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+                margin-right: 8px;
+                margin-bottom: 8px;
+            }
+            .chat-history {
+                height: 350px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            .name {
+                font-size: 1.6rem;
+            }
+            .avatar {
+                width: 120px;
+                height: 120px;
+            }
+            .skill-tag {
+                padding: 6px 14px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>个人主页</h1>
+            <p>欢迎来到我的数字空间</p>
+        </header>
+
+        <main class="main-content">
+            <!-- 左侧个人信息区域 -->
+            <section class="profile-section">
+                <div class="profile-card">
+                    <div class="avatar-container">
+                        <svg class="avatar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="50" cy="40" r="20" fill="#5cdbd3"/>
+                            <circle cx="50" cy="100" r="45" fill="#69c0ff"/>
+                            <circle cx="40" cy="35" r="3" fill="#fff"/>
+                            <circle cx="60" cy="35" r="3" fill="#fff"/>
+                            <path d="M 40 50 Q 50 60 60 50" stroke="#fff" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <h2 class="name">万柏</h2>
+                    <p class="tagline">新时代 AI 编程者 · Vibe Coder · 全栈项目构建者</p>
+                    <p class="intro">Vibe Coder，专注于AI游戏全栈开发、项目构建和深度思考。项目模块化十足，致力于通过AI编程创造未来。</p>
+
+                    <div class="info-details">
+                        <div class="info-item">
+                            <i class="fas fa-briefcase"></i>
+                            <span class="label">职业:</span>
+                            <span class="value">Vibe Coder</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span class="label">地点:</span>
+                            <span class="value">北京</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span class="label">邮箱:</span>
+                            <span class="value">l83311420@outlook.com</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fab fa-github"></i>
+                            <span class="label">GitHub:</span>
+                            <span class="value">shiyu2008-sell</span>
+                        </div>
+                    </div>
+
+                    <div class="skills">
+                        <h3><i class="fas fa-star"></i> 技能专长</h3>
+                        <div class="skill-tags">
+                            <span class="skill-tag">AI游戏全栈开发</span>
+                            <span class="skill-tag">项目构建</span>
+                            <span class="skill-tag">深度思考</span>
+                            <span class="skill-tag">AI编程</span>
+                            <span class="skill-tag">游戏策划</span>
+                            <span class="skill-tag">全栈开发</span>
+                            <span class="skill-tag">精益创业</span>
+                            <span class="skill-tag">创新管理</span>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h3><i class="fas fa-history"></i> 最近活动</h3>
+                        <ul>
+                            <li data-activity="learning">精进AI的进阶编程学习</li>
+                            <li data-activity="sharing">与其他开发者交流全栈项目</li>
+                            <li data-activity="portfolio">推进Vibe项目构建</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右侧聊天区域 -->
+            <section class="chat-section">
+                <div class="chat-card">
+                    <div class="chat-header">
+                        <h3><i class="fas fa-robot"></i> 数字分身聊天区</h3>
+                        <p class="chat-subtitle">问我任何关于我的职业、最近活动或擅长方向的问题</p>
+                    </div>
+
+                    <div class="chat-history" id="chatHistory">
+                        <div class="message bot">
+                            <div class="avatar-small">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <strong>数字分身:</strong> 你好！我是你的数字分身。你可以问我关于我的职业、最近活动、擅长方向等问题。试试问我“你是做什么的？”或“你最近在忙什么？”
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <div class="quick-questions">
+                            <p>快捷提问:</p>
+                            <button class="quick-btn" data-question="你是做什么的？">职业</button>
+                            <button class="quick-btn" data-question="你最近在忙什么？">最近活动</button>
+                            <button class="quick-btn" data-question="你擅长什么？">擅长方向</button>
+                            <button class="quick-btn" data-question="你有什么成果？">我的成果</button>
+                            <button class="quick-btn" data-question="你会怎么带领我们？">领导方式</button>
+                            <button class="quick-btn" data-question="你认为我们的目标是什么？">我们的目标</button>
+                        </div>
+                        <div class="input-wrapper">
+                            <input type="text" id="userInput" placeholder="输入你的问题...">
+                            <button id="sendBtn"><i class="fas fa-paper-plane"></i> 发送</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026 个人主页 | 设计灵感来自现代化渐变风格</p>
+        </footer>
+    </div>
+
+    <script>
+        // 问答映射表
+        const questionAnswerMap = {
+            '你是做什么的？': '我是一名Vibe Coder，专注于AI游戏全栈开发和项目构建。',
+            '你最近在忙什么？': '最近主要在精进AI的进阶编程学习，同时与其他开发者交流全栈项目，推进Vibe Coder项目构建。',
+            '你擅长什么？': '我擅长游戏策划及全栈开发，统筹精益创业的创新型公司管理，关注AI的新发展和未来的可能性。',
+            '你有什么成果？': '我已经做出了3个全栈项目，100% AI编程，精度不输纯人工。这些项目展示了AI编程的强大潜力。',
+            '你会怎么带领我们？': '我会通过AI编程和模块化项目构建，带领团队高效协作。我们注重深度思考和创新管理，确保每个项目都达到高标准。',
+            '你认为我们的目标是什么？': '我们的短期目标是开发当前项目并上线Steam。然后用资金开设公司，同时进行下一款游戏的开发。我们的终极目标，一起见证和探索未来！',
+            '你好': '你好！我是万柏的数字分身。你可以问我关于我的职业、最近活动、擅长方向，或者直接问我的成果、领导方式和目标。',
+            '你好吗': '我很好，谢谢关心！作为数字分身，我随时准备回答你的问题。',
+            '谢谢': '不客气！如果有其他问题，随时问我。'
+        };
+
+        // 获取DOM元素
+        const chatHistory = document.getElementById('chatHistory');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const quickButtons = document.querySelectorAll('.quick-btn');
+
+        // 添加消息到聊天历史
+        function addMessage(text, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + (isUser ? 'user' : 'bot');
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'avatar-small';
+            const avatarIcon = document.createElement('i');
+            avatarIcon.className = isUser ? 'fas fa-user' : 'fas fa-robot';
+            avatarDiv.appendChild(avatarIcon);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            const strong = document.createElement('strong');
+            strong.textContent = isUser ? '你: ' : '数字分身: ';
+            contentDiv.appendChild(strong);
+            contentDiv.appendChild(document.createTextNode(text));
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            chatHistory.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // 处理用户输入
+        function handleUserInput() {
+            const question = userInput.value.trim();
+            if (!question) return;
+            
+            addMessage(question, true);
+            userInput.value = '';
+            
+            // 模拟网络延迟
+            setTimeout(() => {
+                let answer = '这个问题我还不太清楚，你可以问我关于职业、最近活动或擅长方向的问题。';
+                
+                // 查找匹配的答案
+                for (const [q, a] of Object.entries(questionAnswerMap)) {
+                    if (question.includes(q) || q.includes(question)) {
+                        answer = a;
+                        break;
+                    }
+                }
+                
+                addMessage(answer, false);
+            }, 500);
+        }
+
+        // 发送按钮点击事件
+        sendBtn.addEventListener('click', handleUserInput);
+        
+        // 输入框回车事件
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleUserInput();
+        });
+
+        // 快捷按钮事件
+        quickButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const question = button.getAttribute('data-question');
+                userInput.value = question;
+                handleUserInput();
+            });
+        });
+
+        // 文字拆分动画
+        function splitTextIntoSpans(element) {
+            const text = element.textContent;
+            element.textContent = '';
+            for (let i = 0; i < text.length; i++) {
+                const span = document.createElement('span');
+                span.textContent = text[i] === ' ' ? '\u00A0' : text[i];
+                span.style.animationDelay = `${i * 0.1}s`;
+                element.appendChild(span);
+            }
+        }
+
+        const title = document.querySelector('.header h1');
+        const subtitle = document.querySelector('.header p');
+        if (title) splitTextIntoSpans(title);
+        if (subtitle) splitTextIntoSpans(subtitle);
+
+        // 初始欢迎消息
+        setTimeout(() => {
+            addMessage('除了快捷按钮的问题，你也可以尝试问我：你有什么成果？你会怎么带领我们？你认为我们的目标是什么？', false);
+        }, 1000);
+
+
+    </script>
+</body>
+</html>
